@@ -60,7 +60,7 @@ class DBHelper {
     return await db.insert('records', data);
   }
 
-  static Future<List>> getRecords() async {
+  static Future<List> getRecords() async {
     final db = await database;
     return await db.query('records', orderBy: 'id DESC');
   }
@@ -352,7 +352,7 @@ class _ImageLogScreenState extends State<ImageLogScreen> {
   static const int _lensCoverWindowSec = 5;           // نافذة فحص تغطية العدسة بعد رؤية شخص
   static const double _lensCoverBrightnessMax = 28.0; // متوسط سطوع داكن جداً (من 255)
 
-  List> _records = [];
+  List _records = [];
   bool _isMonitoring = true;
   bool _isProcessingBurst = false;
   bool _isManualCapturing = false;
