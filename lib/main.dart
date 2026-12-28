@@ -350,7 +350,7 @@ class _ImageLogScreenState extends State<ImageLogScreen> {
   static const double _closeShoulderRatio = 0.45;     // عرض الكتفين نسبةً لعرض الصورة
   static const double _closeEarRatio = 0.28;          // عرض الأذنين إذا الكتفين خارج الكادر
   static const int _lensCoverWindowSec = 5;           // نافذة فحص تغطية العدسة بعد رؤية شخص
-  static const double _lensCoverBrightnessMax = 28.0; // متوسط سطوع داكن جداً (من 255)
+  static const double _lensCoverBrightnessMax = 55.0; // متوسط سطوع داكن جداً (من 255)
 
   List _records = [];
   bool _isMonitoring = true;
@@ -484,16 +484,6 @@ class _ImageLogScreenState extends State<ImageLogScreen> {
     double brightness,
   ) {
     final Set<String> reasons = {};
-
-    if (poses.isEmpty) {
-      if (_lastPersonSeenTime != null &&
-          DateTime.now().difference(_lastPersonSeenTime!).inSeconds <= _lensCoverWindowSec &&
-          brightness < _lensCoverBrightnessMax) {
-        reasons.add('احتمال تغطية عدسة الكاميرا');
-      }
-      return reasons.toList();
-    }
-
     _lastPersonSeenTime = DateTime.now();
 
     for (final pose in poses) {
@@ -806,8 +796,10 @@ class _ImageLogScreenState extends State<ImageLogScreen> {
       final reasons = _analyzeFrame(poses, imgW, imgH, brightness);
 
       final String label = reasons.isNotEmpty
-          ? 'يدوي | ⚠️ اشتباه: ${reasons.join(" + ")}'
-          : (poses.isNotEmpty ? 'يدوي | شخص عادي (آمن)' : 'يدوي | لا يوجد شخص');
+    ? 'يدوي | ⚠️ اشتباه: ${reasons.join(" + ")} (سطوع: $bStr)'
+    : (poses.isNotEmpty
+        ? 'يدوي | شخص عادي (آمن) (سطوع: $bStr)'
+        : 'يدوي | لا يوجد شخص (سطوع: $bStr)');
 
       await _saveAlertImage(imageBytes, label, DateTime.now());
 
